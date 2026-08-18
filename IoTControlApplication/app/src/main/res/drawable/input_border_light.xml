@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <!-- Coins arrondis -->
+    <corners android:radius="8dp" />
+    <!-- Bordure (trait) : 1dp d'épaisseur et couleur gris clair/bleu très pâle -->
+    <stroke
+        android:width="1dp"
+        android:color="#CCCCCC" />
+    <!-- Fond (remplissage) : Blanc -->
+    <solid android:color="#FFFFFF" />
+    <!-- Optionnel : ajoute un peu d'espace intérieur -->
+    <!-- <padding android:left="12dp" android:top="12dp" android:right="12dp" android:bottom="12dp" /> -->
+</shape>

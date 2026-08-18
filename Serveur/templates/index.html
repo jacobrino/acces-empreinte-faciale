@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contrôle IoT du Serveur Flask</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+
+<body>
+    <div class="container">
+        <h1>Serveur IoT Actif</h1>
+
+        <!-- SECTION ÉTAT DE LA PORTE -->
+        <div class="section-box door-control">
+            <h2>Porte & ESP32</h2>
+            <p><strong>Statut:</strong> <span id="doorStatus">Chargement...</span></p>
+            <p><strong>Endpoint de Polling pour ESP32:</strong> <code>/api/device/command</code></p>
+            <button onclick="getDoorStatus()">Rafraîchir l'État</button>
+            <span id="doorMessage" class="message-status"></span>
+        </div>
+
+        <!-- SECTION GESTION DES UTILISATEURS -->
+        <div class="section-box user-management">
+            <h2>Gestion des Utilisateurs</h2>
+
+            <h3>Utilisateurs Enregistrés</h3>
+            <table id="usersTable">
+                <thead>
+                    <tr>
+                        <th>Photo</th>
+                        <th>Nom Complet</th>
+                        <th>Email</th>
+                        <th>Téléphone</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td colspan="5">Chargement des utilisateurs...</td></tr>
+                </tbody>
+            </table>
+
+            <p id="userMessage" class="message-status"></p>
+        </div>
+
+    </div>
+
+    <script>
+        const BASE_URL = 'http://127.0.0.1:5000/api';
+        const doorStatusSpan = document.getElementById('doorStatus');
+        const userMessage = document.getElementById('userMessage');
+
+        // ===================================
+        // FONCTION D'AFFICHAGE DES MESSAGES
+        // ===================================
+        function showMessage(element, text, isError = false) {
+            element.textContent = text;
+            element.style.color = isError ? '#c0392b' : '#27ae60';
+            setTimeout(() => { element.textContent = ''; }, 3000);
+        }
+
+        // ===================================
+        // 1. ÉTAT DE LA PORTE
+        // ===================================
+        function updateDoorStatusUI(state) {
+            doorStatusSpan.textContent = state.toUpperCase();
+            doorStatusSpan.style.color = state === 'locked' ? '#c0392b' : '#27ae60';
+        }
+
+        async function getDoorStatus() {
+            try {
+                const response = await fetch(`${BASE_URL}/door/status`);
+                const data = await response.json();
+                updateDoorStatusUI(data.current_state);
+            } catch (error) {
+                showMessage(doorStatusSpan, "Erreur de connexion", true);
+            }
+        }
+
+        // ===================================
+        // 2. AFFICHAGE ET SUPPRESSION DES UTILISATEURS
+        // ===================================
+        function renderUsers(users) {
+            const tbody = document.querySelector('#usersTable tbody');
+            tbody.innerHTML = '';
+
+            if (users.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5">Aucun utilisateur enregistré.</td></tr>';
+                return;
+            }
+
+            users.forEach(user => {
+                const row = tbody.insertRow();
+
+                // Photo
+                const photoCell = row.insertCell();
+                if (user.profilePictureUri) {
+                    const img = document.createElement('img');
+                    img.src = `http://127.0.0.1:5000/${user.profilePictureUri}`;
+                    img.alt = `Photo de ${user.fullName}`;
+                    img.className = 'profile-img';
+                    img.onerror = function () {
+                        this.closest('td').textContent = 'Erreur';
+                        this.remove();
+                    };
+                    photoCell.appendChild(img);
+                } else {
+                    photoCell.textContent = 'Non';
+                }
+
+                // Nom, Email, Téléphone
+                row.insertCell().textContent = user.fullName;
+                row.insertCell().textContent = user.email;
+                row.insertCell().textContent = user.phoneNumber || 'N/A';
+
+                // Bouton "Supprimer"
+                const actionCell = row.insertCell();
+                const deleteButton = document.createElement('button');
+                deleteButton.textContent = 'Supprimer';
+                deleteButton.className = 'delete-btn';
+                deleteButton.onclick = () => deleteUser(user.id, user.fullName);
+                actionCell.appendChild(deleteButton);
+            });
+        }
+
+        async function getUsers() {
+            try {
+                userMessage.textContent = 'Chargement en cours...';
+                const response = await fetch(`${BASE_URL}/users`);
+
+                if (!response.ok) {
+                    throw new Error(`Erreur HTTP: ${response.status}`);
+                }
+
+                const users = await response.json();
+                renderUsers(users);
+                userMessage.textContent = '';
+
+            } catch (error) {
+                console.error('Erreur de connexion aux utilisateurs:', error);
+                const tbody = document.querySelector('#usersTable tbody');
+                tbody.innerHTML =
+                    '<tr><td colspan="5" style="color:red; font-weight:bold;">ÉCHEC DE CONNEXION - Vérifiez le serveur Flask.</td></tr>';
+                userMessage.textContent = '';
+            }
+        }
+
+        async function deleteUser(userId, userName) {
+            if (!confirm(`Êtes-vous sûr de vouloir supprimer l'utilisateur : ${userName} ?`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${BASE_URL}/users/${userId}`, {
+                    method: 'DELETE',
+                });
+
+                if (response.status === 204) {
+                    showMessage(userMessage, `Utilisateur ${userName} supprimé.`, false);
+                    getUsers();
+                } else if (response.status === 404) {
+                    showMessage(userMessage, `Erreur 404 : utilisateur introuvable.`, true);
+                    getUsers();
+                } else {
+                    throw new Error(`Erreur HTTP: ${response.status}`);
+                }
+            } catch (error) {
+                console.error('Erreur lors de la suppression:', error);
+                showMessage(userMessage, `Erreur : ${error.message}`, true);
+            }
+        }
+
+        // ===================================
+        // CHARGEMENT AUTOMATIQUE AU DÉMARRAGE
+        // ===================================
+        document.addEventListener('DOMContentLoaded', () => {
+            getDoorStatus();
+            getUsers();
+        });
+
+    </script>
+</body>
+</html>

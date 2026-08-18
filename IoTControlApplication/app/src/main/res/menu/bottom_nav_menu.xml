@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_controle"
+        android:icon="@drawable/ic_controle"
+        android:title="Contrôle" />
+    <item
+        android:id="@+id/nav_utilisateurs"
+        android:icon="@drawable/ic_user"
+        android:title="Utilisateurs" />
+    <item
+        android:id="@+id/nav_historique"
+        android:icon="@drawable/ic_historique"
+        android:title="Historique" />
+    <item
+        android:id="@+id/nav_intrus"
+        android:icon="@drawable/ic_intrus"
+        android:title="Intrus" />
+    <item
+        android:id="@+id/nav_parametres"
+        android:icon="@drawable/ic_parametres"
+        android:title="Paramètres" />
+</menu>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <!-- C'est l'élément qui contient l'ID "enlarged_image_view" que le Java cherche -->
+    <ImageView
+        android:id="@+id/enlarged_image_view"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="300dp"
+        android:scaleType="fitCenter"
+        android:contentDescription="Image agrandie de l'intrus"/>
+
+
+</LinearLayout>

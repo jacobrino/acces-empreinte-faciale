@@ -1,0 +1,26 @@
+<resources>
+    <!-- Base application theme (Mety ho AppTheme na Theme.AppCompat.Light.NoActionBar) -->
+    <style name="AppTheme" parent="Theme.AppCompat.Light.DarkActionBar">
+
+        <!-- Famaritana ny lokon'ny lohahevitra (theme) anao -->
+        <item name="colorPrimary">@color/colorPrimary</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
+        <item name="colorAccent">@color/colorAccent</item>
+
+        <!-- Famaritana ny lokon'ny soratra rehetra -->
+        <item name="android:textColor">@color/white</item>
+
+        <!-- Mety ho diso toerana ity raha ho an'ny spinner ihany no ilana azy. Tokony ao anaty style ho an'ny Spinner manokana izy. -->
+        <item name="android:background">@drawable/spinner_background</item>
+
+    </style>
+
+
+    <style name="ShapeAppearanceOverlay.App.CornerSize50Percent" parent="">
+        <!-- Mampiasa endrika boribory (rounded) -->
+        <item name="cornerFamily">rounded</item>
+        <!-- Manome 50% ny haben'ny zorony, ka mahatonga azy ho boribory tanteraka -->
+        <item name="cornerSize">50%</item>
+    </style>
+
+</resources>

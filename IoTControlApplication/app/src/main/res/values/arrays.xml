@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="tentatives_options">
+        <item>3 tentatives</item>
+        <item>5 tentatives</item>
+        <item>10 tentatives</item>
+    </string-array>
+</resources>

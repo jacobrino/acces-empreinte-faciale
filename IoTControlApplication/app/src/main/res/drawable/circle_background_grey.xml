@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <!-- Couleur de remplissage (gris clair) -->
+    <solid android:color="#E0E0E0" />
+    <!-- Optionnel : petite taille si utilisé comme icône de notification/indicateur,
+         mais généralement la taille est définie dans le layout (dp) -->
+    <!-- <size android:width="48dp" android:height="48dp" /> -->
+</shape>

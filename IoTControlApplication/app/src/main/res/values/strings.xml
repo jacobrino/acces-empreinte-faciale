@@ -1,0 +1,36 @@
+<resources>
+    <string name="access_denied">Accès Refusé</string>
+    <string name="fingerprint_id_format">ID Empreinte: %d</string>
+    <string name="app_name">IoTControlApp</string>
+    <string name="open_nav">Ouvrir le menu</string>
+    <string name="close_nav">Fermer le menu</string>
+    <string name="user_fpid_format">ID: %s</string>
+    <string name="access_authorized">Accès autorisé</string>
+    <string name="select_question">Sélectionner une question</string>
+
+    <string name="settings_appearance">Apparence</string>
+    <string name="settings_security">Sécurité</string>
+    <string name="settings_dark_mode_title">Mode sombre</string>
+    <string name="settings_dark_mode_summary">Basculer entre le thème clair et sombre</string>
+
+    <string name="settings_capture_title">Interdiction de capture d\'écran</string>
+    <string name="settings_capture_summary">Empêche les captures d\'écran de l\'application</string>
+
+    <string name="settings_lock_title">Verrouillage automatique</string>
+    <string name="settings_lock_summary">Verrouille automatiquement après inactivité</string>
+
+    <string name="settings_max_attempts_title">Tentatives maximum avant blocage</string>
+    <string name="settings_max_attempts_summary">3 tentatives</string>
+
+    <string name="settings_change_credentials_title">Changer le mot de passe et le nom d\'utilisateur</string>
+
+    <string-array name="security_questions_array">
+        <item>Qui est votre petite amie ?</item>
+        <item>Quel est le nom de votre père ?</item>
+        <item>Où est votre lieu de naissance ?</item>
+        <item>Quel est le nom de votre mère ?</item>
+        <item>Quel est votre rêve d\'enfant ?</item>
+        <item>Quelle était votre première voiture ?</item>
+        <item>Quand est votre anniversaire ?</item>
+    </string-array>
+</resources>

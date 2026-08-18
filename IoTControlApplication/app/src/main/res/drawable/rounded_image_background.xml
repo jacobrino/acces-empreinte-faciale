@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+
+    <!-- Couleur de remplissage (fond) - Un gris clair pour bien encadrer l'image dans la liste -->
+    <solid android:color="#F0F0F0" />
+
+    <!-- Rayon des coins pour rendre l'image "arrondie" -->
+    <corners android:radius="12dp" />
+
+    <!-- Bordure (optionnelle, mais ajoute du contraste) -->
+    <stroke
+        android:width="1dp"
+        android:color="#DDDDDD" />
+</shape>

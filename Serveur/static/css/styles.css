@@ -1,0 +1,155 @@
+/* Fichier: static/css/styles.css */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #ecf0f1;
+    color: #34495e;
+    margin: 0;
+    padding: 20px;
+    text-align: center;
+}
+
+.container {
+    max-width: 1000px;
+    margin: 40px auto;
+    padding: 30px;
+    background: #ffffff;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    border-radius: 12px;
+}
+
+h1 {
+    color: #2c3e50;
+    border-bottom: 2px solid #3498db;
+    padding-bottom: 10px;
+    margin-bottom: 30px;
+}
+
+h2 {
+    color: #3498db;
+    font-size: 1.5em;
+    margin-top: 0;
+}
+
+h3 {
+    color: #2c3e50;
+    border-bottom: 1px dashed #bdc3c7;
+    padding-bottom: 5px;
+    margin-top: 20px;
+}
+
+.section-box {
+    padding: 20px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+    text-align: left;
+    border: 1px solid #bdc3c7;
+}
+
+.door-control {
+    background-color: #e8f6f8;
+}
+
+.user-management {
+    background-color: #fcf3cf;
+}
+
+#doorStatus {
+    font-size: 1.4em;
+    font-weight: bold;
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 4px;
+}
+
+code {
+    background-color: #f0f0f0;
+    padding: 2px 5px;
+    border-radius: 3px;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 0.9em;
+}
+
+button {
+    background-color: #3498db;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    margin-top: 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 1em;
+    transition: background-color 0.3s ease;
+}
+
+button:hover {
+    background-color: #2980b9;
+}
+
+.delete-btn {
+    background-color: #e74c3c;
+    padding: 5px 10px;
+    margin: 0;
+}
+
+.delete-btn:hover {
+    background-color: #c0392b;
+}
+
+.note {
+    font-style: italic;
+    margin-top: 30px;
+    color: #7f8c8d;
+}
+
+/* Styles pour le tableau des utilisateurs */
+#usersTable {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    background-color: #fff;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+#usersTable th, #usersTable td {
+    padding: 12px;
+    border: 1px solid #ddd;
+    text-align: left;
+    vertical-align: middle;
+}
+
+#usersTable th {
+    background-color: #3498db;
+    color: white;
+    font-weight: bold;
+}
+
+#usersTable tbody tr:nth-child(even) {
+    background-color: #f7f9fa;
+}
+
+#usersTable tbody tr:hover {
+    background-color: #e0f2f7;
+}
+
+/* NOUVEAU STYLE POUR LA PHOTO DE PROFIL */
+.profile-img {
+    width: 50px;
+    height: 50px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 2px solid #3498db;
+    display: block; 
+    margin: 0 auto; /* Centrage de l'image dans sa cellule */
+}
+
+.text-center {
+    text-align: center;
+}
+
+/* Style pour les messages de statut (succès/erreur) */
+.message-status {
+    display: block;
+    font-weight: bold;
+    margin-top: 10px;
+    min-height: 20px;
+}

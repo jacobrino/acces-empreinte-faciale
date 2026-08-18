@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Panel - Contrôle d'Accès Biométrique</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    body { background: #0f172a; color: #e2e8f0; }
+    .card { background: #1e293b; border-radius: 12px; }
+    .status-locked { color: #ef4444; }
+    .status-unlocked { color: #22c55e; }
+    .log-item { background: rgba(34, 197, 94, 0.1); border-left: 4px solid #22c55e; }
+  </style>
+</head>
+<body class="min-h-screen py-8 px-4">
+  <div class="max-w-7xl mx-auto">
+
+    <header class="text-center mb-10">
+      <h1 class="text-4xl font-bold text-white mb-2">
+        Contrôle d'Accès Biométrique
+      </h1>
+      <p class="text-gray-400">Historique 100% serveur • Synchro intelligente • Tous les ID acceptés</p>
+    </header>
+
+    <!-- État de la porte -->
+    <div class="card p-6 mb-8 shadow-xl border border-gray-700">
+      <div class="flex items-center justify-between flex-wrap gap-6">
+        <div class="flex items-center space-x-6">
+          <i id="door-icon" class="fas fa-door-closed text-6xl text-red-500"></i>
+          <div>
+            <h2 class="text-2xl font-semibold">État de la porte</h2>
+            <p id="door-status" class="text-5xl font-bold status-locked">Verrouillée</p>
+          </div>
+        </div>
+        <div class="space-x-4">
+          <button onclick="lockDoor()" class="bg-red-600 hover:bg-red-700 text-white font-bold py-4 px-8 rounded-lg transition shadow-lg">
+            Verrouiller
+          </button>
+          <button onclick="unlockDoor()" class="bg-green-600 hover:bg-green-700 text-white font-bold py-4 px-8 rounded-lg transition shadow-lg">
+            Déverrouiller
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <!-- Utilisateurs -->
+      <div class="card p-6 shadow-xl">
+        <h2 class="text-2xl font-bold mb-6 flex items-center">
+          Utilisateurs enregistrés
+        </h2>
+        <div id="users-list" class="space-y-4 max-h-96 overflow-y-auto">
+          <div class="text-center text-gray-500 py-8">
+            <i class="fas fa-spinner fa-spin text-4xl"></i>
+            <p>Chargement...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Historique -->
+      <div class="card p-6 shadow-xl">
+        <h2 class="text-2xl font-bold mb-6 flex items-center">
+          Historique d'accès autorisé (50 derniers)
+        </h2>
+        <div id="logs-list" class="space-y-4 max-h-96 overflow-y-auto">
+          <div class="text-center text-gray-500 py-12">
+            <i class="fas fa-check-circle text-6xl text-green-500 mb-4"></i>
+            <p>Aucun accès autorisé pour le moment</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let lastLogId = 0;
+    let lastUserCount = 0;
+    let initialized = false;
+
+    window.onload = async () => {
+      updateDoorStatus();
+      await loadUsers();
+      await loadLogs();
+      // init baseline values after first load
+      try {
+        const res = await fetch('/api/access_logs?check=1&t=' + Date.now());
+        const data = await res.json();
+        lastLogId = data.latestId || 0;
+        lastUserCount = data.userCount || 0;
+      } catch (e) { console.error(e); }
+      initialized = true;
+      setInterval(checkForUpdates, 3000);
+    };
+
+    async function checkForUpdates() {
+      try {
+        const res = await fetch('/api/access_logs?check=1&t=' + Date.now());
+        const data = await res.json();
+        if (!initialized) return;
+        if ((data.latestId || 0) > lastLogId || (data.userCount || 0) !== lastUserCount) {
+          console.log("MISE À JOUR DÉTECTÉE → rafraîchissement");
+          await loadLogs();
+          await loadUsers();
+          lastLogId = data.latestId || 0;
+          lastUserCount = data.userCount || 0;
+        }
+      } catch (e) { console.error(e); }
+      updateDoorStatus();
+    }
+
+    async function updateDoorStatus() {
+      try {
+        const res = await fetch('/api/door/status');
+        const { state } = await res.json();
+        document.getElementById('door-status').textContent = state === 'unlocked' ? 'Déverrouillée' : 'Verrouillée';
+        document.getElementById('door-status').className = state === 'unlocked' ? 'text-5xl font-bold status-unlocked' : 'text-5xl font-bold status-locked';
+        document.getElementById('door-icon').className = state === 'unlocked' ? 'fas fa-door-open text-6xl text-green-500' : 'fas fa-door-closed text-6xl text-red-500';
+      } catch (e) {}
+    }
+
+    async function lockDoor() { await fetch('/api/door/lock', {method: 'POST'}); updateDoorStatus(); }
+    async function unlockDoor() { await fetch('/api/door/unlock', {method: 'POST'}); updateDoorStatus(); }
+
+    async function loadUsers() {
+      try {
+        const res = await fetch('/api/users?t=' + Date.now());
+        const users = await res.json();
+        const container = document.getElementById('users-list');
+        container.innerHTML = users.length === 0
+          ? `<p class="text-center text-gray-500">Aucun utilisateur</p>`
+          : users.map(u => `
+            <div class="flex items-center space-x-4 p-4 bg-gray-800 rounded-lg hover:bg-gray-700 transition">
+              <img src="${u.profilePictureUri}?t=${Date.now()}" class="w-16 h-16 rounded-full object-cover border-4 border-gray-600" onerror="this.src='/static/default-avatar.png'">
+              <div class="flex-1">
+                <div class="font-bold text-lg text-white">${u.fullName}</div>
+                <div class="text-sm text-gray-400">${u.email}</div>
+                <div class="text-xs text-cyan-400 mt-1">ID #${u.fingerprintId}</div>
+              </div>
+            </div>
+          `).join('');
+        // update user count local variable in case users changed outside polling
+        lastUserCount = users.length;
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    async function loadLogs() {
+      try {
+        const res = await fetch('/api/access_logs?t=' + Date.now());
+        const logs = await res.json();
+        const container = document.getElementById('logs-list');
+        if (logs.length === 0) {
+          container.innerHTML = `<div class="text-center text-gray-500 py-12"><p>Aucun accès autorisé</p></div>`;
+          return;
+        }
+        container.innerHTML = logs.map(log => `
+          <div class="log-item p-4 rounded-lg border border-gray-700 hover:border-green-500 transition">
+            <div class="flex items-start space-x-4">
+              <img src="${log.profilePictureUri}?t=${Date.now()}" class="w-14 h-14 rounded-full object-cover border-2 border-green-500" onerror="this.src='/static/default-avatar.png'">
+              <div class="flex-1">
+                <div class="font-bold text-lg text-green-400">${log.fullName}</div>
+                <div class="text-sm text-gray-300">${log.email}</div>
+                <div class="text-xs text-gray-400">ID #${log.fingerprintId} • ${log.phoneNumber}</div>
+                <div class="text-xs text-green-300 mt-2">${log.timestamp}</div>
+              </div>
+              <div class="text-right"><i class="fas fa-check-circle text-3xl text-green-500"></i></div>
+            </div>
+          </div>
+        `).join('');
+        // update lastLogId with the highest id in the fetched logs (if any)
+        if (logs.length > 0 && logs[0].id) {
+          lastLogId = Math.max(lastLogId, logs[0].id);
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+  </script>
+</body>
+</html>
